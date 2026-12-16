@@ -2,18 +2,31 @@
   "name": "alpha-agent",
   "private": true,
   "type": "module",
+  "workspaces": ["apps/*", "packages/*"],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "test": "node --test --import tsx test/**/*.test.ts",
-    "start": "tsx src/main.ts",
-    "web": "tsx src/web.ts"
+    "dev": "npm run dev --workspace @alpha/web",
+    "build": "npm run build --workspace @alpha/web",
+    "start": "npm run start --workspace @alpha/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "node --test --import tsx packages/*/test/**/*.test.ts",
+    "cli": "npm run cli --workspace @alpha/server",
+    "db:generate": "npm run db:generate --workspace @alpha/server",
+    "db:migrate": "npm run db:migrate --workspace @alpha/server"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.10.2",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "drizzle-kit": "^0.31.11",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^4.3.5",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
   },
-  "dependencies": {
-    "dotenv": "^18.0.10"
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.25.12"
+    }
   }
 }

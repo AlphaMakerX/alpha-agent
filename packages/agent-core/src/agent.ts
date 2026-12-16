@@ -21,6 +21,8 @@ export interface AgentOptions {
   model: Model;
   /** 可选的系统提示词，会作为第一条消息加入对话。 */
   systemPrompt?: string;
+  /** 可选的已有消息，用于从历史记录恢复对话。 */
+  initialMessages?: readonly Message[];
 }
 
 /**
@@ -35,9 +37,10 @@ export class Agent {
   /** 创建 Agent，并可选地设置系统提示词。 */
   constructor(options: AgentOptions) {
     this.model = options.model;
-    this.messages = options.systemPrompt
-      ? [{ role: "system", content: options.systemPrompt }]
-      : [];
+    this.messages = [
+      ...(options.systemPrompt ? [{ role: "system" as const, content: options.systemPrompt }] : []),
+      ...(options.initialMessages ?? []),
+    ];
   }
 
   /** 读取当前对话历史。 */

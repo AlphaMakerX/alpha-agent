@@ -1,8 +1,8 @@
 /** 命令行入口，通过 Agent 和 ChatGPTModel 提供多轮对话。 */
 import { stdin, stdout } from "node:process";
 import { createInterface } from "node:readline";
-import { Agent } from "./agent.js";
-import { ChatGPTModel } from "./chatgpt-model.js";
+import "./env.js";
+import { Agent, ChatGPTModel } from "@alpha/agent-core";
 
 const readline = createInterface({ input: stdin, output: stdout });
 const agent = new Agent({ model: new ChatGPTModel() });

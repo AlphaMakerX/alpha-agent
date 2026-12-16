@@ -1,0 +1,14 @@
+{
+  "name": "@alpha/agent-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./agent": "./src/agent.ts",
+    "./models/chatgpt-model": "./src/models/chatgpt-model.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

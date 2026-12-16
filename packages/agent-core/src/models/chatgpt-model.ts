@@ -1,5 +1,4 @@
-import "dotenv/config";
-import type { Message, Model } from "./agent.js";
+import type { Message, Model } from "../agent.js";
 
 /** Chat Completions 接口的配置项。未传配置时读取对应的环境变量。 */
 export interface ChatGPTModelOptions {

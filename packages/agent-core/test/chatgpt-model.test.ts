@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ChatGPTModel } from "../src/chatgpt-model.js";
+import { ChatGPTModel } from "../src/models/chatgpt-model.js";
 
 test("calls the Chat Completions API and returns its text reply", async () => {
   const originalFetch = globalThis.fetch;
