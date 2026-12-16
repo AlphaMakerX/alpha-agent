@@ -1,0 +1,36 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { Agent, type Message, type Model } from "../src/agent.js";
+
+test("runs a turn and keeps conversation history", async () => {
+  const calls: Message[][] = [];
+  const model: Model = {
+    async complete(messages) {
+      calls.push([...messages]);
+      return "你好";
+    },
+  };
+  const agent = new Agent({ model, systemPrompt: "简洁回答" });
+
+  assert.equal(await agent.run("你好"), "你好");
+  assert.deepEqual(agent.history, [
+    { role: "system", content: "简洁回答" },
+    { role: "user", content: "你好" },
+    { role: "assistant", content: "你好" },
+  ]);
+  assert.deepEqual(calls[0], agent.history.slice(0, 2));
+});
+
+
+test("does not add an incomplete turn when the model call fails", async () => {
+  const agent = new Agent({
+    model: {
+      async complete() {
+        throw new Error("model unavailable");
+      },
+    },
+  });
+
+  await assert.rejects(agent.run("你好"), /model unavailable/);
+  assert.deepEqual(agent.history, []);
+});

@@ -1,0 +1,19 @@
+{
+  "name": "alpha-agent",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test --import tsx test/**/*.test.ts",
+    "start": "tsx src/main.ts",
+    "web": "tsx src/web.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10"
+  }
+}

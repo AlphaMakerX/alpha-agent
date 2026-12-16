@@ -1,0 +1,58 @@
+/** 消息发送者的角色。 */
+export type Role = "system" | "user" | "assistant";
+
+/** Agent 与模型之间传递的一条对话消息。 */
+export interface Message {
+  /** 消息发送者。 */
+  role: Role;
+  /** 消息正文。 */
+  content: string;
+}
+
+/** 模型适配器，由调用方实现具体的模型服务请求。 */
+export interface Model {
+  /** 接收完整对话历史，并返回模型生成的文本。 */
+  complete(messages: readonly Message[]): Promise<string>;
+}
+
+/** 创建 Agent 时需要提供的配置。 */
+export interface AgentOptions {
+  /** 用于生成回复的模型适配器。 */
+  model: Model;
+  /** 可选的系统提示词，会作为第一条消息加入对话。 */
+  systemPrompt?: string;
+}
+
+/**
+ * 最基础的对话 Agent。
+ * 保存当前实例的对话历史，每轮调用一次模型并返回文本回复。
+ * 不包含工具调用、自动循环或历史持久化。
+ */
+export class Agent {
+  private readonly model: Model;
+  private readonly messages: Message[];
+
+  /** 创建 Agent，并可选地设置系统提示词。 */
+  constructor(options: AgentOptions) {
+    this.model = options.model;
+    this.messages = options.systemPrompt
+      ? [{ role: "system", content: options.systemPrompt }]
+      : [];
+  }
+
+  /** 读取当前对话历史。 */
+  get history(): readonly Message[] {
+    return this.messages;
+  }
+
+  /**
+   * 提交一条用户消息并获取模型回复。
+   * 模型调用失败时会抛出错误，失败的这一轮不会写入历史。
+   */
+  async run(input: string): Promise<string> {
+    const userMessage: Message = { role: "user", content: input };
+    const response = await this.model.complete([...this.messages, userMessage]);
+    this.messages.push(userMessage, { role: "assistant", content: response });
+    return response;
+  }
+}
