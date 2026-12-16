@@ -1,0 +1,316 @@
+<div id="ad-preview" lang="zh-CN" class="viz-dotted-background">
+  <div class="ad-modes" role="group" aria-label="打开方式">
+    <button type="button" class="cursor-interaction" data-go="steward" data-mode="phone" aria-pressed="true">我的手机</button>
+    <button type="button" class="cursor-interaction" data-go="lock" data-mode="lock" aria-pressed="false">锁屏提醒</button>
+    <button type="button" class="cursor-interaction" data-go="public" data-mode="public" aria-pressed="false">访客链接</button>
+  </div>
+  <div class="ad-device" aria-label="Alpha 手机端">
+    <div class="ad-sky" aria-hidden="true"><div class="ad-sun"></div><div class="ad-mountain"></div><div class="ad-ridge"></div></div>
+    <div class="ad-status"><span>09:41</span><span class="ad-flex"><i data-lucide="signal"></i><i data-lucide="wifi"></i><i data-lucide="battery-full"></i></span></div>
+    <div class="ad-screen" aria-live="polite"></div>
+    <div class="ad-home" aria-hidden="true"></div>
+  </div>
+  <div class="ad-note">模拟对话 · 可直接回复「代为咨询」或「召集群聊」 · 不会联系他人</div>
+</div>
+<style>
+#ad-preview {
+  --paper:light-dark(#f7f8f4,#191f20);--panel:light-dark(#fff,#222b2c);
+  --ink:light-dark(#172e2c,#eff7f0);--sub:light-dark(#566962,#aac1bc);
+  --rule:light-dark(#e2e8e3,#354241);--tint:light-dark(#e3f1e9,#2a423a);
+  --key:light-dark(#126350,#93dfba);--onkey:light-dark(#fff,#0c392e);
+  --gold:light-dark(#96541e,#ffd8a4);--sand:light-dark(#f9ecdc,#4d392c);
+  --violet:light-dark(#66539a,#ddd0ff);--lilac:light-dark(#eeeaf9,#3b3554);
+  color:var(--ink);font:400 14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  padding:12px 6px 10px;overflow-wrap:anywhere;letter-spacing:0;
+}
+#ad-preview *{box-sizing:border-box}
+#ad-preview [hidden]{display:none!important}
+#ad-preview button,#ad-preview input{margin:0;padding:0;border:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;text-align:inherit}
+#ad-preview button:active{opacity:.74}
+#ad-preview button:focus-visible{outline:2px solid var(--key);outline-offset:2px}
+#ad-preview svg{width:17px;height:17px;flex-shrink:0;stroke-width:1.75}
+#ad-preview .ad-modes{display:flex;justify-content:center;gap:3px;margin:0 auto 13px;width:max-content;max-width:100%;flex-wrap:wrap;border:1px solid var(--rule);border-radius:24px;padding:3px;background:var(--panel)}
+#ad-preview .ad-modes button{font-size:13px;border-radius:20px;padding:7px clamp(8px,2.2vw,17px);text-align:center;min-height:34px}
+#ad-preview .ad-modes button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#ad-preview .ad-device{position:relative;isolation:isolate;overflow:hidden;container-type:inline-size;margin:0 auto;width:100%;max-width:393px;min-height:597px;border:1px solid var(--rule);border-radius:32px;background:var(--paper);box-shadow:0 12px 30px light-dark(#26453517,#0004),0 0 0 3px var(--panel);display:flex;flex-direction:column}
+#ad-preview .ad-device>*:not(.ad-sky){position:relative}
+#ad-preview .ad-sky{position:absolute;inset:0 0 auto;height:165px;z-index:-1;overflow:hidden;background:linear-gradient(125deg,light-dark(#f4f3de,#1e3334) 0%,light-dark(#faedd7,#3d3934) 50%,light-dark(#f9d8b6,#67473a) 100%);display:none}
+#ad-preview [data-scene=steward] .ad-sky,#ad-preview [data-scene=lock] .ad-sky,#ad-preview [data-scene=public] .ad-sky{display:block}
+#ad-preview [data-scene=steward] .ad-sky{height:142px}
+#ad-preview [data-scene=steward] .ad-sun{right:33%;top:32%;width:32px;height:32px}
+#ad-preview .ad-sky:after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,transparent 58%,var(--paper) 99%)}
+#ad-preview .ad-sun{position:absolute;top:29%;right:15%;width:46px;height:46px;border-radius:50%;background:light-dark(#fff9dc,#ecb581);box-shadow:0 0 38px 12px light-dark(#ffedb9,#f9975040)}
+#ad-preview .ad-mountain,#ad-preview .ad-ridge{position:absolute;width:95%;height:68%;right:-42%;bottom:-16%;border-radius:60% 50% 0 0;transform:rotate(-17deg);background:linear-gradient(110deg,light-dark(#cadaaf,#5f7770),light-dark(#7ca399,#345757))}
+#ad-preview .ad-ridge{width:72%;right:0;bottom:-37%;border-radius:52% 62% 0 0;transform:rotate(11deg);background:light-dark(#a6c4ac,#42645a)}
+#ad-preview .ad-status,#ad-preview .ad-between{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#ad-preview .ad-status{height:33px;padding:3px 23px 0;font:500 12px/1.2 -apple-system,BlinkMacSystemFont,sans-serif}
+#ad-preview .ad-flex{display:flex;align-items:center;gap:5px}
+#ad-preview .ad-status svg{width:14px;height:14px;stroke-width:2.1}
+#ad-preview .ad-status svg:last-child{width:19px;height:19px}
+#ad-preview .ad-screen{flex:1;display:flex;flex-direction:column;padding:0 17px}
+#ad-preview .ad-welcome{display:flex;align-items:center;gap:10px;padding:10px 0 16px}
+#ad-preview .ad-welcome .ad-avatar{color:var(--onkey);background:var(--key);border-radius:50%;width:41px;height:41px}
+#ad-preview .ad-name{font-weight:500;font-size:18px}
+#ad-preview .ad-welcome button{padding:8px 11px;background:var(--panel);color:var(--ink);border-radius:20px;font-size:13px}
+#ad-preview .ad-capsule{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#ad-preview .ad-capsule button{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:20px;font-size:13px}
+#ad-preview .ad-capsule .ad-gold{color:var(--gold)}
+#ad-preview .ad-capsule .ad-purple{color:var(--violet)}
+#ad-preview .ad-inset{width:93%;margin-bottom:4px}
+#ad-preview .ad-bubble{border-radius:5px 18px 18px 18px;margin:6px 0 8px}
+#ad-preview .ad-options{margin-top:12px}
+#ad-preview .ad-options .ad-item{padding:10px 0}
+#ad-preview .ad-options .ad-item:last-child{padding-bottom:0}
+#ad-preview .ad-expert{display:flex;align-items:flex-start;gap:9px;margin:7px 0}
+#ad-preview .ad-expert .ad-chat{max-width:100%;margin:4px 0}
+#ad-preview .ad-change{display:flex;gap:9px;align-items:center;justify-content:space-between;margin-top:8px}
+#ad-preview .ad-change>button{color:var(--key);font-size:13px}
+#ad-preview .ad-title{font-size:25px;font-weight:500;line-height:1.3;letter-spacing:-.6px}
+#ad-preview .ad-label{font-size:12px;font-weight:500;color:var(--sub);margin:16px 2px 6px}
+#ad-preview .ad-panel{padding:15px 16px;border:1px solid var(--rule);background:var(--panel);border-radius:19px}
+#ad-preview .ad-focus{box-shadow:0 3px 12px light-dark(#2b594109,#0001)}
+#ad-preview .ad-pitch{font-size:17px;font-weight:500;margin:8px 0 3px}
+#ad-preview .ad-secondary{font-size:13px;color:var(--sub)}
+#ad-preview .ad-mini{font-size:12px;color:var(--sub)}
+#ad-preview .ad-primary{color:var(--key);font-weight:500}
+#ad-preview .ad-tag{display:inline-flex;align-items:center;gap:5px;color:var(--key);background:var(--tint);border-radius:7px;padding:3px 8px;font-size:12px;font-weight:500}
+#ad-preview .ad-tag.warm{color:var(--gold);background:var(--sand)}
+#ad-preview .ad-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+#ad-preview button.ad-cta,#ad-preview button.ad-light{padding:9px 13px;border-radius:12px;font-size:13px;min-height:38px;text-align:center;font-weight:500;background:var(--key);color:var(--onkey);display:inline-flex;gap:6px;align-items:center;justify-content:center}
+#ad-preview button.ad-light{color:var(--key);background:var(--tint)}
+#ad-preview .ad-fill{flex:1;min-width:0}
+#ad-preview .ad-list{padding:0 13px;background:var(--panel);border-radius:17px;border:1px solid var(--rule)}
+#ad-preview .ad-item{display:flex;align-items:center;gap:11px;width:100%;padding:12px 0;text-align:left}
+#ad-preview .ad-item+.ad-item{border-top:1px solid var(--rule)}
+#ad-preview .ad-item>svg{color:var(--sub);width:15px}
+#ad-preview .ad-avatar{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:13px;color:var(--key);background:var(--tint)}
+#ad-preview .ad-avatar svg{width:20px;height:20px}
+#ad-preview .ad-avatar.ad-idea{background:var(--sand);color:var(--gold)}
+#ad-preview .ad-avatar.ad-face{background:var(--lilac);color:var(--violet)}
+#ad-preview .ad-item strong,#ad-preview .ad-person{display:block;font-weight:500;font-size:14px}
+#ad-preview .ad-item .ad-mini{display:block;margin-top:2px}
+#ad-preview .ad-compose{margin-top:auto;padding:16px 0 12px}
+#ad-preview .ad-entry{display:flex;align-items:center;gap:9px;width:100%;border:1px solid var(--rule);background:var(--panel);border-radius:26px;padding:5px 5px 5px 15px;min-height:47px;font-size:14px;color:var(--sub)}
+#ad-preview .ad-send{display:grid;place-items:center;background:var(--key);color:var(--onkey);border-radius:50%;height:35px;width:35px;flex:none}
+#ad-preview .ad-home{margin:6px auto 8px;width:104px;height:4px;background:var(--ink);border-radius:5px}
+#ad-preview .ad-note{color:var(--sub);text-align:center;margin:15px 0 0;font-size:12px}
+#ad-preview .ad-head{display:flex;align-items:center;gap:7px;padding:10px 0 14px;min-height:58px}
+#ad-preview .ad-head>button{display:grid;place-items:center;margin-left:-9px;width:38px;min-height:42px}
+#ad-preview .ad-head strong{font-size:18px;font-weight:500}
+#ad-preview .ad-cut{font-size:12px;color:var(--sub);text-align:center;margin:10px 0 3px}
+#ad-preview .ad-chat{max-width:89%;width:fit-content;padding:11px 14px;border:1px solid var(--rule);border-radius:5px 18px 18px;margin:7px 0;background:var(--panel)}
+#ad-preview .ad-chat.me{border-color:transparent;align-self:flex-end;background:var(--tint);border-radius:18px 5px 18px 18px}
+#ad-preview .ad-space{flex:1;min-height:12px}
+#ad-preview .ad-personal{padding:12px 1px 5px;display:flex;gap:9px;align-items:center}
+#ad-preview .ad-locktime{font-size:64px;line-height:1.1;letter-spacing:-3px;font-weight:400;text-align:center;margin:6px 0 0}
+#ad-preview [data-scene=lock] .ad-sky{height:100%}
+#ad-preview [data-scene=lock] .ad-sun{top:33%;width:66px;height:66px}
+#ad-preview .ad-alert{display:block;text-align:left;width:100%;margin-top:100px;border-radius:20px;background:var(--panel);padding:15px 16px;box-shadow:0 7px 26px light-dark(#1d3b2614,#10141014)}
+#ad-preview .ad-lockname{font-size:16px;font-weight:500;margin-top:7px}
+#ad-preview .ad-clockdate{margin-top:34px;text-align:center}
+#ad-preview .ad-host{padding-top:25px}
+#ad-preview .ad-profile{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--key);color:var(--onkey);font-size:20px}
+#ad-preview .ad-topic{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0 18px}
+#ad-preview .ad-topic button{font-size:13px;padding:9px 12px;background:var(--panel);border-radius:12px;border:1px solid var(--rule);color:var(--key)}
+#ad-preview .ad-topic [aria-pressed=true]{color:var(--onkey);background:var(--key)}
+#ad-preview input{color:var(--ink);font-size:16px}
+#ad-preview input::placeholder{font-size:14px;color:var(--sub)}
+#ad-preview .ad-subject{font-size:16px;margin:8px 0 3px;font-weight:500}
+#ad-preview .ad-crown{font:italic 500 24px/1 Georgia,serif;color:var(--key)}
+@container (max-width:335px){#ad-preview .ad-screen{padding:0 12px}#ad-preview .ad-panel{padding:13px}#ad-preview .ad-title{font-size:22px}#ad-preview .ad-item{gap:7px}#ad-preview .ad-actions{gap:6px}#ad-preview button.ad-cta,#ad-preview button.ad-light{padding:9px 10px}}
+@media(pointer:coarse){#ad-preview button{min-height:44px}#ad-preview .ad-entry{min-height:52px}#ad-preview .ad-modes button,#ad-preview button.ad-cta,#ad-preview button.ad-light,#ad-preview .ad-send{min-height:44px}#ad-preview .ad-send{width:44px}}
+</style>
+<script>
+(()=>{
+const root=document.getElementById('ad-preview')
+const screen=root.querySelector('.ad-screen')
+const device=root.querySelector('.ad-device')
+const routes=['steward','today','twin','lock','public','coach','review','handoff','group']
+function read(snapshot){
+  const c=snapshot?.privateContent
+  const valid=(key,values)=>values.includes(c?.[key])?c[key]:values[0]
+  const consult=valid('consult',['ask','brief','group'])
+  let page=valid('page',routes)
+  if((page==='group'||page==='coach')&&consult==='ask')page='steward'
+  return {page,consult,schedule:c?.schedule===true,follow:c?.follow===true,day:valid('day',['','周四','周五']),from:valid('from',['steward','today','twin','group']),why:c?.why===true,alt:c?.alt===true,topic:valid('topic',['intro','view','invite']),invite:valid('invite',['pending','claimed']),choosing:c?.choosing===true}
+}
+let state=read(window.openai?.widgetState)
+let draft=''
+const ic=name=>'<i data-lucide="'+name+'" aria-hidden="true"></i>'
+const b=(to,text,style='ad-light',extra='')=>'<button type="button" class="cursor-interaction '+style+'" data-go="'+to+'" '+extra+'>'+text+'</button>'
+const pill=(text,warm=false)=>'<span class="ad-tag'+(warm?' warm':'')+'">'+text+'</span>'
+const avatar=type=>'<span class="ad-avatar '+(type==='coach'?'ad-idea':type==='twin'?'ad-face':'')+'">'+ic(type==='coach'?'lightbulb':type==='twin'?'scan-face':'sparkles')+'</span>'
+const row=(to,role,title,summary)=>b(to,avatar(role)+'<span class="ad-fill"><strong>'+title+'</strong><span class="ad-mini">'+summary+'</span></span>'+ic('chevron-right'),'ad-item')
+const head=(name,back,badge='')=>'<div class="ad-head">'+(back?b(back,ic('chevron-left'),'','aria-label="返回"'):'')+'<strong class="ad-fill">'+name+'</strong>'+badge+'</div>'
+const msg=(text,mine=false)=>'<div class="ad-chat'+(mine?' me':'')+'">'+text+'</div>'
+const actions=body=>'<div class="ad-actions">'+body+'</div>'
+const pad='<div class="ad-space"></div>'
+const titles=['最近在做什么？','AI 能替我改计划吗？','读书会想请你来分享']
+const picks=['intro','view','invite']
+function reply(){
+  if(state.topic==='intro')return '我在做 Alpha，一个帮人安排生活、讨论难题的个人助理。比起每天问它该做什么，我更希望它能主动跟进上次聊过的事。'
+  if(state.topic==='view')return '我倾向于让它先告诉我哪里冲突，再给我两个可选时间。最后由我决定改不改。'
+  return state.invite==='pending'?'谢谢邀请！你提到下周五、30 分钟，这些信息我都收到了。能否出席还要等本人确认。':'林舟本人已接手这次邀请，稍后由本人回复。'
+}
+function workspace(){
+  const done=state.day!==''
+  const waiting=state.invite==='pending'
+  const advice=state.consult==='ask'?row('ask','coach','英文演示开场','等你选择 · 代为咨询或召集群聊'):state.consult==='brief'?'':row('group','coach','英文演示开场 · 群聊','继续和两位顾问讨论')
+  return head('工作台','steward',pill('12 月 16 日 · 周三'))+
+  '<div class="ad-panel"><div class="ad-flex ad-primary">'+ic('clock-3')+' 今天的安排</div><div class="ad-subject">10:00　产品周会</div><div class="ad-secondary">19:00–21:00　项目加班</div></div>'+
+  '<div class="ad-label">正在跟进</div><div class="ad-list">'+
+  row('schedule','steward','英文演示 · 本周完成 2 / 3 次',done?'下次练习 · '+state.day+' 20:00–20:30':'等你确认 · 今晚练习需要改期')+
+  advice+row('handoff','twin','小陈的读书会邀请',waiting?'等你决定 · 查看分身对话':'你已接手，分身暂停回复')+'</div>'+pad+
+  (state.consult==='brief'?'<div class="ad-label">已完成</div><div class="ad-list">'+row('brief','coach','管家已汇总开场建议','回到原对话查看')+'</div>':'')+
+  '<div class="ad-compose">'+b('steward',ic('message-circle')+' 回去和管家聊','ad-light')+'</div>'
+}
+function practice(){
+  const decided=state.day&&!state.choosing
+  const choices=state.choosing?b('thu','周四 20:00','ad-light ad-fill')+b('fri','周五 20:00','ad-cta ad-fill'):b('thu','改到周四 20:00','ad-cta ad-fill')+b('choose','换个时间')
+  const suggestion='<div class="ad-panel ad-focus ad-inset ad-bubble"><div class="ad-between"><span class="ad-flex ad-primary">'+ic('calendar-clock')+' 英文演示练习</span>'+pill('等你决定',true)+'</div><div class="ad-pitch">'+(state.choosing?'这两晚各有半小时空档':'今晚加班，练习挪到明晚吗？')+'</div><div class="ad-secondary">本周已练了两次，还差一次就达标了。</div>'+actions(choices)+'</div>'
+  const receipt=msg('周四'===state.day?'改到周四晚上八点吧。':'周五更合适。',true)+msg('好，已改到'+state.day+' 20:00–20:30。到时接着练开场。<div class="ad-change">'+pill('已同步到工作台')+b('choose','再调整','')+'</div>')
+  return msg('早上好，林舟。10 点有产品周会。今晚的演示练习和加班撞上了。')+(decided?receipt:suggestion)
+}
+const opening='下个月的英文演示，我该怎么开场，才能让听众一下就听懂？'
+function consultation(){
+  if(state.consult==='ask')return msg(opening,true)+
+    '<div class="ad-panel ad-focus ad-inset ad-bubble"><div class="ad-primary ad-flex">'+ic('lightbulb')+' 智囊团 · 英文演示</div>'+
+    '<div class="ad-subject">我可以请英文教练和产品顾问一起看看。你想让我代为咨询，还是召集群聊？</div>'+
+    '<div class="ad-options">'+row('brief','steward','代为咨询','我去问，回来告诉你建议和分歧')+row('group','coach','召集群聊','你进群和两位顾问直接聊')+'</div></div>'
+  if(state.consult==='group')return msg(opening,true)+msg('召集群聊。',true)+msg('我已把你的问题带进群里。英文教练和产品顾问各提了一种开场。'+actions(b('group','继续群聊 '+ic('arrow-right'),'ad-cta')))
+  return msg('你替我咨询一下。',true)+
+    msg('我问了两位顾问。他们都建议先讲听众的困扰，再介绍产品。英文教练想用一句提问开场，产品顾问更喜欢讲一个小故事。')+
+    msg('我建议用提问。只要一句话就能让听众想到自己的经历，也比较好记。'+actions(b('coach','看两种英文示范')))+
+    (state.follow?msg('如果没人回答呢？',true)+msg('停两秒，然后自己接一句“Here’s what happened to me last Monday.” 顺势讲你自己的经历。'):actions(b('follow','如果没人回答呢？')))
+}
+function group(){
+  const voice=(role,name,text)=>'<div class="ad-expert">'+avatar(role)+'<div class="ad-fill"><div class="ad-mini">'+name+'</div>'+msg(text)+'</div></div>'
+  return head('英文演示开场','steward',pill('群聊 · 4 人'))+
+    voice('steward','生活管家','林舟下个月要做第一次英文演示。开头怎么讲，才能让听众马上听懂 Alpha 能帮什么忙？')+
+    voice('coach','英文教练','我会先问：“Who helps you stick to your plans?” 句子短，紧张时也容易说。')+
+    voice('twin','产品顾问','我更喜欢从场景切入。比如周一刚排好计划，周二临时加班就全乱了。观众会立刻明白为什么需要管家。')+
+    (state.follow?msg('能把两种方式结合吗？',true)+voice('coach','英文教练','可以。先问“Ever made a plan on Monday and dropped it by Tuesday?” 然后用加班的例子演示改期。'):'')+
+    pad+actions((state.follow?'':b('follow','追问 · 能结合两种方式吗？','ad-cta'))+b('coach','看英文示范'))+
+    '<div class="ad-compose">'+b('steward','回到管家对话 '+ic('arrow-right'),'ad-light')+'</div>'
+}
+function steward(){
+  const shortcut=state.schedule?b('ask',ic('lightbulb')+' 聊演示开场','ad-gold'):b('schedule',ic('calendar-clock')+(state.day?' 练习安排':' 练习改期'),'ad-gold')
+  return '<div class="ad-welcome">'+avatar('steward')+'<div class="ad-fill"><div class="ad-name">生活管家</div><div class="ad-mini">Alpha</div></div>'+b('today',ic('panels-top-left')+' 工作台','ad-flex')+'</div>'+
+  '<div class="ad-cut">今天　09:41</div>'+(state.schedule?practice():consultation())+
+  (draft?'<div class="ad-chat me" id="ad-typed"></div><div class="ad-mini">仅预览输入，请用示例选项继续。</div>':'')+pad+
+  '<div class="ad-compose"><div class="ad-capsule">'+shortcut+b('twin',ic('scan-face')+(state.invite==='pending'?' 分身 · 1 条邀请':' 我的分身'),'ad-purple')+'</div>'+
+  '<div class="ad-entry" id="ad-form"><input class="ad-fill" aria-label="给管家的示例消息" placeholder="和管家说点什么…" maxlength="120" autocomplete="off"><button class="ad-send cursor-interaction" type="button" data-go="preview" aria-label="预览发送">'+ic('arrow-up')+'</button></div></div>'+
+  (!state.schedule&&state.consult!=='ask'?'<div class="ad-cut">'+b('again','重新体验选择','')+'</div>':'')
+}
+function coach(){
+  return head('开场示范',state.from,pill('智囊团'))+
+  msg('选一句读出来，看看哪种更像你的口吻。')+
+  '<div class="ad-panel"><div class="ad-primary">'+(state.alt?'用一个具体场景':'用一个问题')+'</div><div class="ad-subject">'+(state.alt?'“On Monday I made a perfect plan. By Tuesday, I’d forgotten it.”':'“When was the last time your AI followed up on a plan you made together?”')+'</div>'+
+  (state.why?'<div class="ad-secondary">'+(state.alt?'周一和周二的反差给了听众一个具体画面。稍停一拍，再介绍管家怎样跟进。':'重读 followed up，问完停两秒。让听众先想到自己被遗忘的计划。')+'</div>':'')+
+  actions(b('alternate',state.alt?'看提问版':'看场景版','ad-cta')+b('explain',state.why?'收起讲解':'怎么讲？'))+'</div>'+pad+
+  '<div class="ad-compose">'+b('steward','回到管家对话 '+ic('arrow-right'),'ad-light')+'</div>'
+}
+function twin(){
+  return head('我的分身','steward')+
+  '<div class="ad-panel"><div class="ad-flex"><span class="ad-profile">林</span><div style="margin-left:7px"><span class="ad-person">林舟 · AI 数字分身</span><span class="ad-mini">第一人称 · 仅使用已授权的公开信息</span></div></div>'+
+  actions(b('public',ic('external-link')+' 预览访客主页','ad-cta ad-fill'))+'</div>'+
+  '<div class="ad-label">访客收件箱</div><div class="ad-list">'+row('handoff','twin','小陈 · 读书会邀请',state.invite==='pending'?'等你决定是否接手':'本人已接手，尚未答复')+
+  row('review','twin','小陈 · 了解 Alpha','查看分身如何介绍产品和表达观点')+'</div>'+pad
+}
+function handoff(){
+  return head('读书会邀请',state.from,pill(state.invite==='pending'?'待接手':'本人接手'))+
+  '<div class="ad-mini">小陈 · 访客</div>'+msg('想邀请你下周五来读书会聊 30 分钟，主题是 AI 与习惯养成，方便吗？')+
+  '<div class="ad-mini" style="margin-top:8px">林舟 · AI 数字分身</div>'+msg('谢谢邀请！你提到下周五、30 分钟，这些信息我都收到了。能否出席还要等本人确认。')+
+  pad+'<div style="margin:15px 0" class="ad-panel">'+(state.invite==='pending'?'接手后，分身将暂停回复这条对话。'+actions(b('claim','由我接手','ad-cta ad-fill')+b(state.from,'稍后再看')):'你已接手，尚未答应出席。'+actions(b('twin','返回分身收件箱')) )+'</div>'
+}
+function review(){
+  return head('分身回复记录','twin')+pill('小陈 · 访客对话')+msg(titles[0],true)+msg('我在做 Alpha，一个帮人安排生活、讨论难题的个人助理。比起每天问它该做什么，我更希望它能主动跟进上次聊过的事。')+msg(titles[1],true)+msg('我倾向于让它先告诉我哪里冲突，再给我两个可选时间。最后由我决定改不改。')+'<div class="ad-mini">第二条已标明 AI 推断，未作为本人原话。</div>'+pad
+}
+function visitor(){
+  return '<div class="ad-host"><div class="ad-flex"><span class="ad-profile">林</span><div style="margin-left:6px"><div class="ad-title" style="font-size:21px">林舟</div>'+pill('AI 数字分身')+'</div></div></div>'+
+  '<div class="ad-cut" style="margin:32px 0 8px">通过林舟的分享链接访问</div>'+
+  msg(state.topic==='invite'?'下周五想请你来读书会分享 30 分钟，可以吗？':titles[picks.indexOf(state.topic)],true)+
+  msg(reply())+'<div class="ad-mini">'+(state.topic==='intro'?'来自公开的产品介绍':state.topic==='view'?'AI 根据已公开观点推断 · 非本人原话':'邀请已转达 · 尚未确认出席')+'</div>'+pad+
+  '<div class="ad-label">继续问我</div><div class="ad-topic">'+picks.map((t,i)=>b('q-'+t,titles[i],'','aria-pressed="'+(state.topic===t)+'"')).join('')+'</div>'
+}
+function lock(){
+  return '<div class="ad-clockdate">12 月 16 日　星期三</div><div class="ad-locktime">09:41</div>'+
+  b('schedule','<div class="ad-between"><span class="ad-flex"><span class="ad-crown">α</span> Alpha · 生活管家</span><span class="ad-mini">现在</span></div><div class="ad-lockname">'+(state.day?'练习时间已更新':'今晚的演示练习有冲突')+'</div><div class="ad-secondary">'+(state.day?'已改到'+state.day+' 20:00，点开可以继续调整。':'周四晚八点有空，要改到那时吗？')+'</div>','ad-alert')+pad
+}
+const pages={today:workspace,twin,steward,coach,group,handoff,review,lock,public:visitor}
+function paint(){
+  const page=state.page
+  device.dataset.scene=page
+  const mode=page==='lock'||page==='public'?page:'phone'
+  for(const el of root.querySelectorAll('[data-mode]'))el.setAttribute('aria-pressed',String(el.dataset.mode===mode))
+  screen.innerHTML=pages[page]()
+  const msgText=screen.querySelector('#ad-typed')
+  if(msgText)msgText.textContent=draft
+  if(globalThis.lucide)lucide.createIcons({attrs:{width:17,height:17}})
+}
+function commit(){
+  paint()
+  if(window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:null,privateContent:{...state}}).catch(()=>{})
+}
+root.addEventListener('click',event=>{
+  const button=event.target.closest('button[data-go]')
+  if(!button)return
+  let go=button.dataset.go
+  if(go==='preview'){
+    const text=screen.querySelector('input').value.trim()
+    if(!text)return
+    const match=text.match(/^(?:改到|就)?周([四五])(?:更合适|晚上八点|吧)?[。！]?$/)
+    if(match)go=match[1]==='四'?'thu':'fri'
+    else if(/^(代为咨询|帮我问问|你替我咨询一下)[。！]?$/.test(text))go='brief'
+    else if(/^(召集群聊|拉群|建群讨论)[。！]?$/.test(text))go='group'
+    else{draft=text;paint();return}
+  }
+  if(go==='brief'||go==='group'||go==='again'){
+    const choice=go==='again'?'ask':go
+    if(choice!==state.consult)state.follow=false
+    state.consult=choice
+    state.schedule=false
+    state.page=choice==='group'?'group':'steward'
+    draft=''
+  }
+  else if(go==='follow')state.follow=true
+  else if(go==='schedule'||go==='ask'){
+    state.schedule=go==='schedule'
+    state.page='steward'
+    draft=''
+  }
+  else if(go==='thu'||go==='fri'){
+    state.schedule=true
+    state.day=go==='thu'?'周四':'周五'
+    state.choosing=false
+    draft=''
+  }
+  else if(go==='choose')state.choosing=true
+  else if(go==='claim')state.invite='claimed'
+  else if(go==='alternate'){state.alt=!state.alt;state.why=false}
+  else if(go==='explain')state.why=!state.why
+  else if(go.startsWith('q-'))state.topic=go.slice(2)
+  else{
+    if(go==='coach'||go==='handoff')state.from=state.page
+    state.page=go
+  }
+  commit()
+})
+root.addEventListener('keydown',event=>{
+  if(!event.isComposing&&event.key==='Enter'&&event.target.matches('#ad-form input'))screen.querySelector('[data-go="preview"]').click()
+})
+window.addEventListener('openai:set_globals',event=>{
+  if(event.detail?.globals&&'widgetState' in event.detail.globals){state=read(event.detail.globals.widgetState);paint()}
+})
+paint()
+if(globalThis.Tweak){
+  const settings={width:393,round:32}
+  const tweak=new Tweak({container:device,onChange:()=>{
+    device.style.maxWidth=settings.width+'px'
+    device.style.borderRadius=settings.round+'px'
+  }})
+  tweak.addSlider(settings,'width',{label:'手机宽度',min:320,max:440,unit:'px'})
+  tweak.addSlider(settings,'round',{label:'外框圆角',min:14,max:42,unit:'px'})
+}
+})()
+</script>
