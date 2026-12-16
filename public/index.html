@@ -385,7 +385,7 @@
       <main class="main-panel">
         <header class="topbar">
           <div class="breadcrumb">Alpha Agent <span aria-hidden="true">/</span> <strong>智能对话</strong></div>
-          <div class="secure-label"><span class="secure-dot" aria-hidden="true"></span>本地服务 · API Key 安全保存在服务端</div>
+          <div class="secure-label"><span class="secure-dot" aria-hidden="true"></span>已登录 · API Key 保存在服务端</div>
         </header>
 
         <section class="chat-wrap" aria-label="聊天窗口">
@@ -411,6 +411,16 @@
       const input = document.querySelector("#message-input");
       const sendButton = document.querySelector("#send-button");
       let pending = false;
+
+      const logoutButton = document.createElement("button");
+      logoutButton.type = "button";
+      logoutButton.textContent = "退出登录";
+      logoutButton.style.cssText = "margin-left:10px;padding:7px 10px;border:1px solid #e9edf3;border-radius:999px;color:#697587;background:#fff;font:inherit;font-size:11px;cursor:pointer";
+      document.querySelector(".topbar").append(logoutButton);
+      logoutButton.addEventListener("click", async () => {
+        await fetch("/api/logout", { method: "POST" });
+        window.location.replace("/");
+      });
 
       function scrollToBottom() {
         conversation.scrollTop = conversation.scrollHeight;
