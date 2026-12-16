@@ -45,7 +45,9 @@ npm run dev
 
 开发服务监听 `0.0.0.0:8088`。打开 `http://localhost:8088`，使用 `WEB_PASSWORD` 登录。生产模式使用 `npm run build && npm start`。
 
-聊天记录持久化在 PostgreSQL。当前还是共享单线程聊天记录，尚无多用户或多会话隔离，适合个人或受信任网络使用。CLI 仍可通过 `npm run cli` 启动。
+聊天记录持久化在 PostgreSQL。当前还是共享单线程聊天记录，尚无多用户或多会话隔离，适合个人或受信任网络使用。
+
+独立启动 Agent Core 的命令行对话可运行 `npm run cli`。CLI 从根目录 `.env` 读取模型配置，输入 `/exit` 或 `/quit` 退出。
 
 ## Workspace 命令
 

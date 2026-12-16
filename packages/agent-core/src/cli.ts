@@ -1,8 +1,14 @@
 /** 命令行入口，通过 Agent 和 ChatGPTModel 提供多轮对话。 */
+import { config } from "dotenv";
 import { stdin, stdout } from "node:process";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline";
-import "./env.js";
-import { Agent, ChatGPTModel } from "@alpha/agent-core";
+import { Agent } from "./agent.js";
+import { ChatGPTModel } from "./models/chatgpt-model.js";
+
+const packageDirectory = dirname(fileURLToPath(import.meta.url));
+config({ path: resolve(packageDirectory, "../../../.env") });
 
 const readline = createInterface({ input: stdin, output: stdout });
 const agent = new Agent({ model: new ChatGPTModel() });

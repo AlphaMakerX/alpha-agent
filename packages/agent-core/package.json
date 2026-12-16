@@ -9,6 +9,10 @@
     "./models/chatgpt-model": "./src/models/chatgpt-model.ts"
   },
   "scripts": {
+    "cli": "tsx src/cli.ts",
     "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10"
   }
 }
