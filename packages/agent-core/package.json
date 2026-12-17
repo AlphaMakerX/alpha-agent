@@ -15,6 +15,7 @@
     "travel-workflow": "tsx src/examples/travel-workflow.ts",
     "attraction-tool": "tsx src/examples/attraction-tool.ts",
     "multiple-tools": "tsx src/examples/multiple-tools.ts",
+    "agent-loop": "tsx src/examples/agent-loop.ts",
     "parallel-planning": "tsx src/examples/plan-itinerary.ts parallel",
     "optimize-itinerary": "tsx src/examples/plan-itinerary.ts optimize",
     "typecheck": "tsc --noEmit"

@@ -65,3 +65,5 @@ export { executeToolCall, toToolDefinition, ToolCallInputError } from "./tools/t
 export { runManualToolWorkflow } from "./tools/run-manual-tool-workflow";
 export { calculateAttractionDistanceTool } from "./travel/tools/calculate-attraction-distance";
 export { runToolWorkflow, type ToolWorkflowOptions, type ToolWorkflowResult } from "./tools/run-tool-workflow";
+export { runReActLoop, type ReActLoopOptions, type ReActLoopResult, type ReActTraceEvent } from "./tools/react-loop";
+export { reactTravelAssistantPrompt } from "./travel/prompts/travel-assistant";

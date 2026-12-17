@@ -13,7 +13,9 @@
 - [x] [Day 7 并行与评估优化](day7.md)
 - [x] [Day 8 第一个工具](day8.md)
 - [x] [Day 9 多工具与工具执行细节](day9.md)
+- [x] [Day 10 Agent 循环](day10.md)
 - [x] [Day 9 多工具与工具执行细节](day9.md)
+- [x] [Day 10 Agent 循环](day10.md)
 
 ## 当前实现位置
 
