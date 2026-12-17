@@ -47,7 +47,7 @@ npm run dev
 
 聊天记录持久化在 PostgreSQL。当前还是共享单线程聊天记录，尚无多用户或多会话隔离，适合个人或受信任网络使用。
 
-独立启动 Agent Core 的命令行对话可运行 `npm run cli`。CLI 从根目录 `.env` 读取模型配置，输入 `/exit` 或 `/quit` 退出。
+独立启动 Agent Core 的命令行对话可运行 `npm run cli`。CLI 从根目录 `.env` 读取模型配置，输入 `/exit` 或 `/quit` 退出。每次调用会打印模型回答，以及输入、输出和总 token 用量。
 
 ## Workspace 命令
 

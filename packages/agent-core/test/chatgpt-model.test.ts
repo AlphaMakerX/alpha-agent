@@ -11,7 +11,10 @@ test("calls the Chat Completions API and returns its text reply", async () => {
     requestUrl = String(input);
     requestInit = init;
     return new Response(
-      JSON.stringify({ choices: [{ message: { content: "你好" } }] }),
+      JSON.stringify({
+        choices: [{ message: { content: "你好" } }],
+        usage: { prompt_tokens: 3, completion_tokens: 5, total_tokens: 8 },
+      }),
       { status: 200, headers: { "Content-Type": "application/json" } },
     );
   };
@@ -25,6 +28,10 @@ test("calls the Chat Completions API and returns its text reply", async () => {
     const messages = [{ role: "user" as const, content: "你好" }];
 
     assert.equal(await model.complete(messages), "你好");
+    assert.deepEqual(await model.completeWithUsage(messages), {
+      text: "你好",
+      usage: { promptTokens: 3, completionTokens: 5, totalTokens: 8 },
+    });
     assert.equal(requestUrl, "https://api.example.com/v1/chat/completions");
     assert.equal(requestInit?.method, "POST");
     assert.equal(

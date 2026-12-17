@@ -27,8 +27,11 @@ try {
 
     if (input) {
       try {
-        const reply = await agent.run(input);
-        console.log(`\nAgent> ${reply}\n`);
+        const result = await agent.runWithUsage(input);
+        console.log(`\nAgent> ${result.text}`);
+        console.log(
+          `Token 用量：输入 ${result.usage?.promptTokens ?? "未知"}，输出 ${result.usage?.completionTokens ?? "未知"}，总计 ${result.usage?.totalTokens ?? "未知"}\n`,
+        );
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         console.error(`\n调用模型失败：${message}\n`);

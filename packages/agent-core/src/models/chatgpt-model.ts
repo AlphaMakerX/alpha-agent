@@ -1,4 +1,4 @@
-import type { Message, Model } from "../agent.js";
+import type { Message, Model, ModelResult } from "../agent.js";
 
 /** Chat Completions 接口的配置项。未传配置时读取对应的环境变量。 */
 export interface ChatGPTModelOptions {
@@ -33,6 +33,12 @@ export class ChatGPTModel implements Model {
 
   /** 发送完整对话历史，并返回模型的文本回复。 */
   async complete(messages: readonly Message[]): Promise<string> {
+    const result = await this.completeWithUsage(messages);
+    return result.text;
+  }
+
+  /** 发送对话并返回文本和 OpenAI 兼容接口提供的 token 用量。 */
+  async completeWithUsage(messages: readonly Message[]): Promise<ModelResult> {
     const response = await fetch(`${this.baseUrl.replace(/\/$/, "")}/chat/completions`, {
       method: "POST",
       headers: {
@@ -48,15 +54,25 @@ export class ChatGPTModel implements Model {
 
     const result: unknown = await response.json();
     if (!isChatCompletionResponse(result)) {
-      throw new Error("模型响应格式无效：缺少 choices[0].message.content");
+      throw new Error("模型响应格式无效：缺少 choices[0].message.content 或 usage");
     }
 
-    return result.choices[0].message.content;
+    return {
+      text: result.choices[0].message.content,
+      usage: result.usage
+        ? {
+            promptTokens: result.usage.prompt_tokens,
+            completionTokens: result.usage.completion_tokens,
+            totalTokens: result.usage.total_tokens,
+          }
+        : undefined,
+    };
   }
 }
 
 function isChatCompletionResponse(value: unknown): value is {
   choices: { message: { content: string } }[];
+  usage?: { prompt_tokens: number; completion_tokens: number; total_tokens: number };
 } {
   if (typeof value !== "object" || value === null || !("choices" in value)) {
     return false;
@@ -68,10 +84,22 @@ function isChatCompletionResponse(value: unknown): value is {
   }
 
   const message = choices[0]?.message;
+  const usage = "usage" in value ? value.usage : undefined;
+  const hasValidUsage =
+    usage === undefined ||
+    (typeof usage === "object" &&
+      usage !== null &&
+      "prompt_tokens" in usage &&
+      "completion_tokens" in usage &&
+      "total_tokens" in usage &&
+      typeof usage.prompt_tokens === "number" &&
+      typeof usage.completion_tokens === "number" &&
+      typeof usage.total_tokens === "number");
   return (
     typeof message === "object" &&
     message !== null &&
     "content" in message &&
-    typeof message.content === "string"
+    typeof message.content === "string" &&
+    hasValidUsage
   );
 }

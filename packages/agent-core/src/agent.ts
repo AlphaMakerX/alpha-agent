@@ -9,10 +9,25 @@ export interface Message {
   content: string;
 }
 
+/** 一次模型调用的 token 用量。 */
+export interface ModelUsage {
+  promptTokens: number;
+  completionTokens: number;
+  totalTokens: number;
+}
+
+/** 带回答和 token 用量的模型结果。 */
+export interface ModelResult {
+  text: string;
+  usage?: ModelUsage;
+}
+
 /** 模型适配器，由调用方实现具体的模型服务请求。 */
 export interface Model {
   /** 接收完整对话历史，并返回模型生成的文本。 */
   complete(messages: readonly Message[]): Promise<string>;
+  /** 可选的带 token 用量结果，用于需要展示调用统计的场景。 */
+  completeWithUsage?(messages: readonly Message[]): Promise<ModelResult>;
 }
 
 /** 创建 Agent 时需要提供的配置。 */
@@ -53,9 +68,17 @@ export class Agent {
    * 模型调用失败时会抛出错误，失败的这一轮不会写入历史。
    */
   async run(input: string): Promise<string> {
+    const result = await this.runWithUsage(input);
+    return result.text;
+  }
+
+  /** 提交一条消息，并返回模型回答及 token 用量。 */
+  async runWithUsage(input: string): Promise<ModelResult> {
     const userMessage: Message = { role: "user", content: input };
-    const response = await this.model.complete([...this.messages, userMessage]);
-    this.messages.push(userMessage, { role: "assistant", content: response });
-    return response;
+    const result = this.model.completeWithUsage
+      ? await this.model.completeWithUsage([...this.messages, userMessage])
+      : { text: await this.model.complete([...this.messages, userMessage]), usage: undefined };
+    this.messages.push(userMessage, { role: "assistant", content: result.text });
+    return result;
   }
 }
