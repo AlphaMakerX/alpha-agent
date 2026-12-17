@@ -52,3 +52,26 @@ test("supports tool messages in an initial conversation", async () => {
   await agent.run("今天适合出门吗？");
   assert.deepEqual(calls[0][0], { role: "tool", content: "天气工具返回晴天" });
 });
+
+test("clears conversation history while keeping the system message", async () => {
+  const calls: Message[][] = [];
+  const agent = new Agent({
+    model: {
+      async complete(messages) {
+        calls.push([...messages]);
+        return "回复";
+      },
+    },
+    systemPrompt: "你是旅行助手",
+  });
+
+  await agent.run("帮我规划行程");
+  agent.clearHistory();
+  assert.deepEqual(agent.history, [{ role: "system", content: "你是旅行助手" }]);
+
+  await agent.run("继续规划");
+  assert.deepEqual(calls[1], [
+    { role: "system", content: "你是旅行助手" },
+    { role: "user", content: "继续规划" },
+  ]);
+});

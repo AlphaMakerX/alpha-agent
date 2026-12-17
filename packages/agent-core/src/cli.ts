@@ -13,7 +13,7 @@ config({ path: resolve(packageDirectory, "../../../.env") });
 const readline = createInterface({ input: stdin, output: stdout });
 const agent = new Agent({ model: new ChatGPTModel() });
 
-console.log("开始对话，输入 /exit 或 /quit 退出。");
+console.log("开始对话，输入 /clear 清空历史，输入 /exit 或 /quit 退出。");
 readline.setPrompt("你> ");
 readline.prompt();
 
@@ -23,6 +23,13 @@ try {
 
     if (input === "/exit" || input === "/quit") {
       break;
+    }
+
+    if (input === "/clear") {
+      agent.clearHistory();
+      console.log("对话历史已清空。\n");
+      readline.prompt();
+      continue;
     }
 
     if (input) {

@@ -63,6 +63,15 @@ export class Agent {
     return this.messages;
   }
 
+  /** 清空当前对话，保留系统消息。 */
+  clearHistory(): void {
+    this.messages.splice(
+      0,
+      this.messages.length,
+      ...this.messages.filter((message) => message.role === "system"),
+    );
+  }
+
   /**
    * 提交一条用户消息并获取模型回复。
    * 模型调用失败时会抛出错误，失败的这一轮不会写入历史。
