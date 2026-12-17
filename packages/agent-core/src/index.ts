@@ -13,4 +13,10 @@ export { ChatGPTModel, type ChatGPTModelOptions } from "./models/chatgpt-model";
 export {
   conciseTravelAssistantPrompt,
   detailedTravelAssistantPrompt,
+  travelRequirementsPrompt,
 } from "./prompts/travel-assistant";
+export {
+  travelRequirementsSchema,
+  type TravelRequirements,
+} from "./schemas/travel-requirements";
+export { extractTravelRequirements } from "./extract-travel-requirements";

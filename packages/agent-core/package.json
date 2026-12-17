@@ -11,9 +11,11 @@
   "scripts": {
     "cli": "tsx src/cli.ts",
     "compare-prompts": "tsx src/examples/compare-prompts.ts",
+    "extract-travel": "tsx src/examples/extract-travel.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "dotenv": "^18.0.10"
+    "dotenv": "^18.0.10",
+    "zod": "^4.6.7"
   }
 }
