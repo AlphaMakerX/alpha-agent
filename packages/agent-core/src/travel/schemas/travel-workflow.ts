@@ -18,3 +18,16 @@ export const itineraryReviewSchema = z.strictObject({
 });
 
 export type ItineraryReview = z.infer<typeof itineraryReviewSchema>;
+
+export const itineraryPassingScore = 85;
+
+/** 未达标时必须提供可用于重写的反馈。 */
+export const itineraryEvaluationSchema = z.strictObject({
+  score: z.number().int().min(0).max(100),
+  issues: z.array(z.string().trim().min(1)),
+}).refine(({ score, issues }) => score >= itineraryPassingScore || issues.length > 0, {
+  path: ["issues"],
+  message: "行程未达标时至少列出一个需要修改的问题",
+});
+
+export type ItineraryEvaluation = z.infer<typeof itineraryEvaluationSchema>;
