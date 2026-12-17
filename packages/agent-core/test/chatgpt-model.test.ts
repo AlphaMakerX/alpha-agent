@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { ChatGPTModel } from "../src/models/chatgpt-model.js";
+import type { ToolChoice } from "../src/index.js";
 
 test("calls the Chat Completions API and returns its text reply", async () => {
   const originalFetch = globalThis.fetch;
@@ -150,6 +151,7 @@ test("sends tool definitions and parses a tool call response", async () => {
       model: "test-model",
       messages: [{ role: "user", content: "杭州有哪些景点？" }],
       tools,
+      tool_choice: "auto",
     });
   } finally {
     globalThis.fetch = originalFetch;
@@ -230,6 +232,41 @@ test("parses tool calls when the provider omits the assistant content field", as
       toolCalls: [{ id: "call_2", name: "search_attractions", arguments: '{"city":"成都"}' }],
       usage: undefined,
     });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("sends automatic, required, disabled, and forced tool choices", async () => {
+  const originalFetch = globalThis.fetch;
+  const bodies: unknown[] = [];
+  globalThis.fetch = async (_input, init) => {
+    bodies.push(JSON.parse(String(init?.body)));
+    return new Response(JSON.stringify({ choices: [{ message: { content: "回答" } }] }), { status: 200 });
+  };
+  try {
+    const model = new ChatGPTModel({ apiKey: "k", baseUrl: "https://example.com", model: "m" });
+    const choices: ToolChoice[] = [
+      "auto",
+      "required",
+      "none",
+      { type: "function", function: { name: "search_attractions" } },
+    ];
+    for (const toolChoice of choices) await model.completeWithTools([], [], toolChoice);
+    assert.deepEqual(bodies.map((body) => (body as { tool_choice: unknown }).tool_choice), choices);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("rejects empty responses without text or tool calls", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    choices: [{ message: {} }],
+  }), { status: 200 });
+  try {
+    const model = new ChatGPTModel({ apiKey: "k", baseUrl: "https://example.com", model: "m" });
+    await assert.rejects(model.completeWithTools([], []), /模型响应格式无效/);
   } finally {
     globalThis.fetch = originalFetch;
   }

@@ -7,7 +7,7 @@ export interface ToolParameters {
   additionalProperties?: boolean;
 }
 
-/** 可被模型请求、由程序执行的工具契约。 */
+/** 本地工具契约。模型可以请求调用，execute 由当前程序执行。 */
 export interface Tool<Input> {
   /** 模型用于选择工具的稳定名称。 */
   name: string;

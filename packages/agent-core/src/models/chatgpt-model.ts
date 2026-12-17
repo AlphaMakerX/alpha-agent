@@ -1,5 +1,5 @@
 import type { Message, Model, ModelResult, ModelStreamChunk, ToolAwareMessage } from "../agent.js";
-import type { ToolDefinition } from "../tools/tool-call.js";
+import type { ToolChoice, ToolDefinition } from "../tools/tool-call.js";
 
 /** Chat Completions 接口的配置项。未传配置时读取对应的环境变量。 */
 export interface ChatGPTModelOptions {
@@ -78,6 +78,7 @@ export class ChatGPTModel implements Model {
   async completeWithTools(
     messages: readonly ToolAwareMessage[],
     tools: readonly ToolDefinition[],
+    toolChoice: ToolChoice = "auto",
   ): Promise<ModelResult> {
     const response = await fetch(`${this.baseUrl.replace(/\/$/, "")}/chat/completions`, {
       method: "POST",
@@ -89,6 +90,7 @@ export class ChatGPTModel implements Model {
         model: this.model,
         messages: messages.map(serializeToolAwareMessage),
         tools,
+        tool_choice: toolChoice,
       }),
     });
 
@@ -265,18 +267,23 @@ function isToolChatCompletionResponse(value: unknown): value is {
     ("content" in message && !(typeof message.content === "string" || message.content === null))
   ) return false;
 
-  if (!("tool_calls" in message) || message.tool_calls === undefined) return true;
-  return Array.isArray(message.tool_calls) && message.tool_calls.every((call: unknown) =>
+  const hasText = "content" in message && typeof message.content === "string";
+  const toolCalls = "tool_calls" in message ? message.tool_calls : undefined;
+  if (toolCalls === undefined) return hasText;
+  if (!Array.isArray(toolCalls) || toolCalls.length === 0) return hasText;
+
+  const validToolCalls = toolCalls.every((call: unknown) =>
     typeof call === "object" &&
     call !== null &&
-    "id" in call && typeof call.id === "string" &&
+    "id" in call && typeof call.id === "string" && call.id.trim().length > 0 &&
     "type" in call && call.type === "function" &&
     "function" in call &&
     typeof call.function === "object" &&
     call.function !== null &&
-    "name" in call.function && typeof call.function.name === "string" &&
+    "name" in call.function && typeof call.function.name === "string" && call.function.name.trim().length > 0 &&
     "arguments" in call.function && typeof call.function.arguments === "string"
   );
+  return validToolCalls && (hasText || toolCalls.length > 0);
 }
 
 function serializeToolAwareMessage(message: ToolAwareMessage): Record<string, unknown> {

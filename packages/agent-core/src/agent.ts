@@ -1,5 +1,5 @@
 import type { ToolCallRequest } from "./tools/tool-call.js";
-import type { AssistantToolCallMessage, ToolDefinition, ToolResultMessage } from "./tools/tool-call.js";
+import type { AssistantToolCallMessage, ToolChoice, ToolDefinition, ToolResultMessage } from "./tools/tool-call.js";
 /** 消息发送者的角色。 */
 export type Role = "system" | "user" | "assistant" | "tool";
 
@@ -50,6 +50,7 @@ export interface Model {
   completeWithTools?(
     messages: readonly ToolAwareMessage[],
     tools: readonly ToolDefinition[],
+    toolChoice?: ToolChoice,
   ): Promise<ModelResult>;
   /** 可选的流式模型调用。 */
   stream?(

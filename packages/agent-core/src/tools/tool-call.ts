@@ -19,7 +19,7 @@ export interface ToolResultMessage {
   content: string;
 }
 
-/** 发送给模型的工具定义。 */
+/** 本地函数工具定义，发送给模型后仍由当前程序执行。 */
 export interface ToolDefinition {
   type: "function";
   function: {
@@ -33,3 +33,10 @@ export interface ToolDefinition {
     };
   };
 }
+
+/** 首轮工具选择策略，遵循 OpenAI Chat Completions tool_choice 格式。 */
+export type ToolChoice =
+  | "auto"
+  | "required"
+  | "none"
+  | { type: "function"; function: { name: string } };

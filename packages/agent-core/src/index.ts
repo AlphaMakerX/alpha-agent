@@ -59,6 +59,9 @@ export {
   type AssistantToolCallMessage,
   type ToolResultMessage,
   type ToolDefinition,
+  type ToolChoice,
 } from "./tools/tool-call";
-export { executeToolCall, toToolDefinition } from "./tools/tool-execution";
+export { executeToolCall, toToolDefinition, ToolCallInputError } from "./tools/tool-execution";
 export { runManualToolWorkflow } from "./tools/run-manual-tool-workflow";
+export { calculateAttractionDistanceTool } from "./travel/tools/calculate-attraction-distance";
+export { runToolWorkflow, type ToolWorkflowOptions, type ToolWorkflowResult } from "./tools/run-tool-workflow";
