@@ -57,3 +57,44 @@ test("throws when required configuration is missing", () => {
     /LLM_API_KEY、LLM_BASE_URL 和 LLM_MODEL_ID/,
   );
 });
+
+test("reads text and usage from an SSE stream", async () => {
+  const originalFetch = globalThis.fetch;
+  let requestBody = "";
+  globalThis.fetch = async (_input, init) => {
+    requestBody = String(init?.body);
+    const body = [
+      'data: {"choices":[{"delta":{"content":"你好"}}]}',
+      'data: {"choices":[{"delta":{"content":"，世界"}}]}',
+      'data: {"choices":[],"usage":{"prompt_tokens":4,"completion_tokens":6,"total_tokens":10}}',
+      "data: [DONE]",
+      "",
+    ].join("\n");
+    return new Response(body, { status: 200, headers: { "Content-Type": "text/event-stream" } });
+  };
+
+  try {
+    const model = new ChatGPTModel({
+      apiKey: "test-key",
+      baseUrl: "https://api.example.com/v1",
+      model: "test-model",
+    });
+    const chunks: string[] = [];
+    let usage;
+    for await (const chunk of model.stream([{ role: "user", content: "你好" }])) {
+      chunks.push(chunk.text);
+      usage = chunk.usage ?? usage;
+    }
+
+    assert.deepEqual(chunks, ["你好", "，世界", ""]);
+    assert.deepEqual(usage, { promptTokens: 4, completionTokens: 6, totalTokens: 10 });
+    assert.deepEqual(JSON.parse(requestBody), {
+      model: "test-model",
+      messages: [{ role: "user", content: "你好" }],
+      stream: true,
+      stream_options: { include_usage: true },
+    });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

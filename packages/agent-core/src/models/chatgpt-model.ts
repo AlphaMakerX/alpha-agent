@@ -1,4 +1,4 @@
-import type { Message, Model, ModelResult } from "../agent.js";
+import type { Message, Model, ModelResult, ModelStreamChunk } from "../agent.js";
 
 /** Chat Completions 接口的配置项。未传配置时读取对应的环境变量。 */
 export interface ChatGPTModelOptions {
@@ -8,6 +8,10 @@ export interface ChatGPTModelOptions {
   baseUrl?: string;
   /** 模型名称，默认读取 LLM_MODEL_ID。 */
   model?: string;
+}
+
+interface ChatGPTStreamOptions {
+  signal?: AbortSignal;
 }
 
 /** 使用 OpenAI 兼容的 Chat Completions API 实现 Model 接口。 */
@@ -68,6 +72,92 @@ export class ChatGPTModel implements Model {
         : undefined,
     };
   }
+
+  /** 读取 OpenAI 兼容 Chat Completions 的 SSE 流。 */
+  async *stream(
+    messages: readonly Message[],
+    options: ChatGPTStreamOptions = {},
+  ): AsyncIterable<ModelStreamChunk> {
+    const response = await fetch(`${this.baseUrl.replace(/\/$/, "")}/chat/completions`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${this.apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: this.model,
+        messages,
+        stream: true,
+        stream_options: { include_usage: true },
+      }),
+      signal: options.signal,
+    });
+
+    if (!response.ok) {
+      throw new Error(`模型请求失败（HTTP ${response.status}）：${await response.text()}`);
+    }
+    if (!response.body) throw new Error("模型响应没有可读取的数据流");
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        buffer += decoder.decode(value, { stream: !done });
+        const lines = buffer.split(/\r?\n/);
+        buffer = lines.pop() ?? "";
+        for (const line of lines) {
+          const chunk = parseStreamLine(line);
+          if (chunk === "done") return;
+          if (chunk) yield chunk;
+        }
+        if (done) break;
+      }
+
+      const lastChunk = parseStreamLine(buffer);
+      if (lastChunk && lastChunk !== "done") yield lastChunk;
+    } finally {
+      reader.releaseLock();
+    }
+  }
+}
+
+function parseStreamLine(line: string): ModelStreamChunk | "done" | undefined {
+  const trimmed = line.trim();
+  if (!trimmed || !trimmed.startsWith("data:")) return undefined;
+  const payload = trimmed.slice("data:".length).trim();
+  if (payload === "[DONE]") return "done";
+
+  const value: unknown = JSON.parse(payload);
+  if (typeof value !== "object" || value === null) return undefined;
+
+  const choices = "choices" in value && Array.isArray(value.choices) ? value.choices : [];
+  const delta = choices[0] && typeof choices[0] === "object" && choices[0] !== null && "delta" in choices[0]
+    ? choices[0].delta
+    : undefined;
+  const text = typeof delta === "object" && delta !== null && "content" in delta && typeof delta.content === "string"
+    ? delta.content
+    : "";
+  const rawUsage = "usage" in value ? value.usage : undefined;
+  const usage = isUsage(rawUsage) ? {
+    promptTokens: rawUsage.prompt_tokens,
+    completionTokens: rawUsage.completion_tokens,
+    totalTokens: rawUsage.total_tokens,
+  } : undefined;
+
+  return text || usage ? { text, usage } : undefined;
+}
+
+function isUsage(value: unknown): value is {
+  prompt_tokens: number;
+  completion_tokens: number;
+  total_tokens: number;
+} {
+  return typeof value === "object" && value !== null &&
+    "prompt_tokens" in value && typeof value.prompt_tokens === "number" &&
+    "completion_tokens" in value && typeof value.completion_tokens === "number" &&
+    "total_tokens" in value && typeof value.total_tokens === "number";
 }
 
 function isChatCompletionResponse(value: unknown): value is {

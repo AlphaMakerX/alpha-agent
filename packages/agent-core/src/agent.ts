@@ -22,12 +22,29 @@ export interface ModelResult {
   usage?: ModelUsage;
 }
 
+/** 一段流式模型输出。最后一段通常会包含 token 用量。 */
+export interface ModelStreamChunk {
+  text: string;
+  usage?: ModelUsage;
+}
+
+/** 流式调用的控制项。 */
+export interface StreamOptions {
+  signal?: AbortSignal;
+  onText?: (text: string) => void | Promise<void>;
+}
+
 /** 模型适配器，由调用方实现具体的模型服务请求。 */
 export interface Model {
   /** 接收完整对话历史，并返回模型生成的文本。 */
   complete(messages: readonly Message[]): Promise<string>;
   /** 可选的带 token 用量结果，用于需要展示调用统计的场景。 */
   completeWithUsage?(messages: readonly Message[]): Promise<ModelResult>;
+  /** 可选的流式模型调用。 */
+  stream?(
+    messages: readonly Message[],
+    options?: Pick<StreamOptions, "signal">,
+  ): AsyncIterable<ModelStreamChunk>;
 }
 
 /** 创建 Agent 时需要提供的配置。 */
@@ -90,4 +107,33 @@ export class Agent {
     this.messages.push(userMessage, { role: "assistant", content: result.text });
     return result;
   }
+
+  /** 流式生成回答，只有正常结束后才会把完整回答写入历史。 */
+  async runStream(input: string, options: StreamOptions = {}): Promise<ModelResult> {
+    const userMessage: Message = { role: "user", content: input };
+    const messages = [...this.messages, userMessage];
+
+    if (!this.model.stream) {
+      throw new Error("当前模型不支持流式输出");
+    }
+
+    let text = "";
+    let usage: ModelUsage | undefined;
+    for await (const chunk of this.model.stream(messages, { signal: options.signal })) {
+      if (options.signal?.aborted) throw createAbortError();
+      text += chunk.text;
+      usage = chunk.usage ?? usage;
+      if (chunk.text && options.onText) await options.onText(chunk.text);
+    }
+
+    if (options.signal?.aborted) throw createAbortError();
+    this.messages.push(userMessage, { role: "assistant", content: text });
+    return { text, usage };
+  }
+}
+
+function createAbortError(): Error {
+  const error = new Error("流式回答已中断");
+  error.name = "AbortError";
+  return error;
 }
