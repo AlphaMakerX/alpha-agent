@@ -98,3 +98,139 @@ test("reads text and usage from an SSE stream", async () => {
     globalThis.fetch = originalFetch;
   }
 });
+
+test("sends tool definitions and parses a tool call response", async () => {
+  const originalFetch = globalThis.fetch;
+  let requestBody = "";
+  globalThis.fetch = async (_input, init) => {
+    requestBody = String(init?.body);
+    return new Response(JSON.stringify({
+      choices: [{
+        message: {
+          content: null,
+          tool_calls: [{
+            id: "call_1",
+            type: "function",
+            function: { name: "search_attractions", arguments: '{"city":"杭州"}' },
+          }],
+        },
+      }],
+      usage: { prompt_tokens: 10, completion_tokens: 4, total_tokens: 14 },
+    }), { status: 200 });
+  };
+
+  try {
+    const model = new ChatGPTModel({
+      apiKey: "test-key",
+      baseUrl: "https://api.example.com/v1",
+      model: "test-model",
+    });
+    const tools = [{
+      type: "function" as const,
+      function: {
+        name: "search_attractions",
+        description: "按城市查询景点",
+        parameters: {
+          type: "object" as const,
+          properties: { city: { type: "string" } },
+          required: ["city"],
+          additionalProperties: false,
+        },
+      },
+    }];
+    const result = await model.completeWithTools([
+      { role: "user", content: "杭州有哪些景点？" },
+    ], tools);
+    assert.deepEqual(result, {
+      text: "",
+      toolCalls: [{ id: "call_1", name: "search_attractions", arguments: '{"city":"杭州"}' }],
+      usage: { promptTokens: 10, completionTokens: 4, totalTokens: 14 },
+    });
+    assert.deepEqual(JSON.parse(requestBody), {
+      model: "test-model",
+      messages: [{ role: "user", content: "杭州有哪些景点？" }],
+      tools,
+    });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("serializes assistant tool calls and tool results in follow-up requests", async () => {
+  const originalFetch = globalThis.fetch;
+  let requestBody = "";
+  globalThis.fetch = async (_input, init) => {
+    requestBody = String(init?.body);
+    return new Response(JSON.stringify({ choices: [{ message: { content: "推荐西湖。" } }] }), { status: 200 });
+  };
+
+  try {
+    const model = new ChatGPTModel({
+      apiKey: "test-key",
+      baseUrl: "https://api.example.com/v1",
+      model: "test-model",
+    });
+    await model.completeWithTools([
+      { role: "user", content: "查杭州景点" },
+      {
+        role: "assistant",
+        content: null,
+        toolCalls: [{ id: "call_1", name: "search_attractions", arguments: '{"city":"杭州"}' }],
+      },
+      { role: "tool", toolCallId: "call_1", content: '{"city":"杭州","attractions":[]}' },
+    ], []);
+    assert.deepEqual(JSON.parse(requestBody).messages, [
+      { role: "user", content: "查杭州景点" },
+      {
+        role: "assistant",
+        content: null,
+        tool_calls: [{
+          id: "call_1",
+          type: "function",
+          function: { name: "search_attractions", arguments: '{"city":"杭州"}' },
+        }],
+      },
+      { role: "tool", tool_call_id: "call_1", content: '{"city":"杭州","attractions":[]}' },
+    ]);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("rejects malformed tool call responses", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    choices: [{ message: { content: null, tool_calls: [{ id: 1, type: "function" }] } }],
+  }), { status: 200 });
+  try {
+    const model = new ChatGPTModel({ apiKey: "k", baseUrl: "https://example.com", model: "m" });
+    await assert.rejects(model.completeWithTools([], []), /模型响应格式无效/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("parses tool calls when the provider omits the assistant content field", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    choices: [{
+      message: {
+        tool_calls: [{
+          id: "call_2",
+          type: "function",
+          function: { name: "search_attractions", arguments: '{"city":"成都"}' },
+        }],
+      },
+    }],
+  }), { status: 200 });
+  try {
+    const model = new ChatGPTModel({ apiKey: "k", baseUrl: "https://example.com", model: "m" });
+    assert.deepEqual(await model.completeWithTools([], []), {
+      text: "",
+      toolCalls: [{ id: "call_2", name: "search_attractions", arguments: '{"city":"成都"}' }],
+      usage: undefined,
+    });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

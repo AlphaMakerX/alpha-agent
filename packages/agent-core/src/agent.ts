@@ -1,3 +1,5 @@
+import type { ToolCallRequest } from "./tools/tool-call.js";
+import type { AssistantToolCallMessage, ToolDefinition, ToolResultMessage } from "./tools/tool-call.js";
 /** 消息发送者的角色。 */
 export type Role = "system" | "user" | "assistant" | "tool";
 
@@ -9,6 +11,9 @@ export interface Message {
   content: string;
 }
 
+/** 可携带工具请求和结果的模型对话消息。 */
+export type ToolAwareMessage = Message | AssistantToolCallMessage | ToolResultMessage;
+
 /** 一次模型调用的 token 用量。 */
 export interface ModelUsage {
   promptTokens: number;
@@ -16,9 +21,10 @@ export interface ModelUsage {
   totalTokens: number;
 }
 
-/** 带回答和 token 用量的模型结果。 */
+/** 一次模型响应，可以包含文本回答、工具调用请求或两者。 */
 export interface ModelResult {
   text: string;
+  toolCalls?: ToolCallRequest[];
   usage?: ModelUsage;
 }
 
@@ -40,6 +46,11 @@ export interface Model {
   complete(messages: readonly Message[]): Promise<string>;
   /** 可选的带 token 用量结果，用于需要展示调用统计的场景。 */
   completeWithUsage?(messages: readonly Message[]): Promise<ModelResult>;
+  /** 可选的带工具定义的模型调用。 */
+  completeWithTools?(
+    messages: readonly ToolAwareMessage[],
+    tools: readonly ToolDefinition[],
+  ): Promise<ModelResult>;
   /** 可选的流式模型调用。 */
   stream?(
     messages: readonly Message[],

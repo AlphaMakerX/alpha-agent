@@ -1,4 +1,5 @@
-import type { Message, Model, ModelResult, ModelStreamChunk } from "../agent.js";
+import type { Message, Model, ModelResult, ModelStreamChunk, ToolAwareMessage } from "../agent.js";
+import type { ToolDefinition } from "../tools/tool-call.js";
 
 /** Chat Completions 接口的配置项。未传配置时读取对应的环境变量。 */
 export interface ChatGPTModelOptions {
@@ -70,6 +71,48 @@ export class ChatGPTModel implements Model {
             totalTokens: result.usage.total_tokens,
           }
         : undefined,
+    };
+  }
+
+  /** 发送消息和工具定义，返回文本或模型提出的工具调用。 */
+  async completeWithTools(
+    messages: readonly ToolAwareMessage[],
+    tools: readonly ToolDefinition[],
+  ): Promise<ModelResult> {
+    const response = await fetch(`${this.baseUrl.replace(/\/$/, "")}/chat/completions`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${this.apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: this.model,
+        messages: messages.map(serializeToolAwareMessage),
+        tools,
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`模型请求失败（HTTP ${response.status}）：${await response.text()}`);
+    }
+
+    const result: unknown = await response.json();
+    if (!isToolChatCompletionResponse(result)) {
+      throw new Error("模型响应格式无效：缺少可识别的工具调用或文本");
+    }
+
+    return {
+      text: result.choices[0].message.content ?? "",
+      toolCalls: result.choices[0].message.tool_calls?.map((call) => ({
+        id: call.id,
+        name: call.function.name,
+        arguments: call.function.arguments,
+      })),
+      usage: result.usage ? {
+        promptTokens: result.usage.prompt_tokens,
+        completionTokens: result.usage.completion_tokens,
+        totalTokens: result.usage.total_tokens,
+      } : undefined,
     };
   }
 
@@ -192,4 +235,64 @@ function isChatCompletionResponse(value: unknown): value is {
     typeof message.content === "string" &&
     hasValidUsage
   );
+}
+
+function isToolChatCompletionResponse(value: unknown): value is {
+  choices: { message: {
+    content?: string | null;
+    tool_calls?: {
+      id: string;
+      type: "function";
+      function: { name: string; arguments: string };
+    }[];
+  } }[];
+  usage?: { prompt_tokens: number; completion_tokens: number; total_tokens: number };
+} {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("choices" in value) ||
+    !Array.isArray(value.choices) ||
+    value.choices.length === 0
+  ) return false;
+  const usage = "usage" in value ? value.usage : undefined;
+  if (usage !== undefined && !isUsage(usage)) return false;
+
+  const message = value.choices[0]?.message;
+  if (
+    typeof message !== "object" ||
+    message === null ||
+    ("content" in message && !(typeof message.content === "string" || message.content === null))
+  ) return false;
+
+  if (!("tool_calls" in message) || message.tool_calls === undefined) return true;
+  return Array.isArray(message.tool_calls) && message.tool_calls.every((call: unknown) =>
+    typeof call === "object" &&
+    call !== null &&
+    "id" in call && typeof call.id === "string" &&
+    "type" in call && call.type === "function" &&
+    "function" in call &&
+    typeof call.function === "object" &&
+    call.function !== null &&
+    "name" in call.function && typeof call.function.name === "string" &&
+    "arguments" in call.function && typeof call.function.arguments === "string"
+  );
+}
+
+function serializeToolAwareMessage(message: ToolAwareMessage): Record<string, unknown> {
+  if (message.role === "assistant" && "toolCalls" in message) {
+    return {
+      role: "assistant",
+      content: message.content,
+      tool_calls: message.toolCalls.map((call) => ({
+        id: call.id,
+        type: "function",
+        function: { name: call.name, arguments: call.arguments },
+      })),
+    };
+  }
+  if (message.role === "tool" && "toolCallId" in message) {
+    return { role: "tool", tool_call_id: message.toolCallId, content: message.content };
+  }
+  return { role: message.role, content: message.content };
 }

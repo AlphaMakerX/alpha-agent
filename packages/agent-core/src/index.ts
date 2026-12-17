@@ -6,6 +6,7 @@ export {
   type ModelResult,
   type ModelStreamChunk,
   type ModelUsage,
+  type ToolAwareMessage,
   type Role,
   type StreamOptions,
 } from "./agent";
@@ -46,3 +47,18 @@ export { runParallelPlanningWorkflow } from "./travel/workflows/run-parallel-pla
 export { evaluateItinerary } from "./travel/steps/evaluate-itinerary";
 export { rewriteItinerary } from "./travel/steps/rewrite-itinerary";
 export { runOptimizationWorkflow } from "./travel/workflows/run-optimization-workflow";
+export { type Tool, type ToolParameters } from "./tools/tool";
+export {
+  searchAttractionsTool,
+  searchAttractionsInputSchema,
+  type Attraction,
+  type SearchAttractionsInput,
+} from "./travel/tools/search-attractions";
+export {
+  type ToolCallRequest,
+  type AssistantToolCallMessage,
+  type ToolResultMessage,
+  type ToolDefinition,
+} from "./tools/tool-call";
+export { executeToolCall, toToolDefinition } from "./tools/tool-execution";
+export { runManualToolWorkflow } from "./tools/run-manual-tool-workflow";

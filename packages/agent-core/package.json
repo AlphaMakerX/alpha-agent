@@ -13,6 +13,7 @@
     "compare-prompts": "tsx src/examples/compare-prompts.ts",
     "extract-travel": "tsx src/examples/extract-travel.ts",
     "travel-workflow": "tsx src/examples/travel-workflow.ts",
+    "attraction-tool": "tsx src/examples/attraction-tool.ts",
     "parallel-planning": "tsx src/examples/plan-itinerary.ts parallel",
     "optimize-itinerary": "tsx src/examples/plan-itinerary.ts optimize",
     "typecheck": "tsc --noEmit"
