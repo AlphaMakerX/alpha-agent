@@ -28,7 +28,7 @@ type Role = "system" | "user" | "assistant" | "tool";
 
 ## 旅行助手系统指令
 
-系统指令文件位于 `packages/agent-core/src/prompts/travel-assistant.ts`，包含简洁版和详细版两种提示词。
+系统指令文件位于 `packages/agent-core/src/travel/prompts/travel-assistant.ts`，包含简洁版和详细版两种提示词。
 
 它们分别约束旅行助手的回答重点：
 

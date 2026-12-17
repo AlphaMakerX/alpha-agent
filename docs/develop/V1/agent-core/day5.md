@@ -48,7 +48,7 @@ npm run extract-travel --workspace @alpha/agent-core -- "想去西安玩四天�
 
 ## 四个字段如何约定
 
-[旅行需求 Schema](../../../../packages/agent-core/src/schemas/travel-requirements.ts) 使用 `z.strictObject()`，要求四个字段全部出现，并拒绝额外字段。每个字段都允许用 `null` 表示未知。
+[旅行需求 Schema](../../../../packages/agent-core/src/travel/schemas/travel-requirements.ts) 使用 `z.strictObject()`，要求四个字段全部出现，并拒绝额外字段。每个字段都允许用 `null` 表示未知。
 
 | 字段 | 已知时的取值 | 示例 |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ npm run extract-travel --workspace @alpha/agent-core -- "想去西安玩四天�
 
 ## 为什么要校验模型输出
 
-[提取提示词](../../../../packages/agent-core/src/prompts/travel-assistant.ts) 中的 `travelRequirementsPrompt` 要求模型只返回 JSON，并给出了完整和部分需求的示例。模型仍可能把天数写成字符串。
+[提取提示词](../../../../packages/agent-core/src/travel/prompts/travel-assistant.ts) 中的 `travelRequirementsPrompt` 要求模型只返回 JSON，并给出了完整和部分需求的示例。模型仍可能把天数写成字符串。
 
 ```json
 {"destination":"杭州","days":"3","budget":2000,"preferences":null}
@@ -69,7 +69,7 @@ npm run extract-travel --workspace @alpha/agent-core -- "想去西安玩四天�
 
 这段文本能通过 `JSON.parse()`。但如果直接计算 `days + 1`，JavaScript 会拼接字符串，得到 `"31"`。用数字 `3` 计算才会得到 `4`。
 
-[提取函数](../../../../packages/agent-core/src/extract-travel-requirements.ts) 分三步处理这样的输入。
+[提取函数](../../../../packages/agent-core/src/travel/steps/extract-travel-requirements.ts) 分三步处理这样的输入。
 
 1. `Agent.run(input)` 使用提取提示词处理当前这一条消息，获得模型回复文本。每次提取都创建新的 Agent，不读取聊天历史。
 2. `JSON.parse(text)` 检查 JSON 语法。解析得到的值先声明为 `unknown`，因为合法 JSON 也可能是数组、数字或字段错误的对象。

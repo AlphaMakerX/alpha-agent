@@ -12,6 +12,7 @@
     "cli": "tsx src/cli.ts",
     "compare-prompts": "tsx src/examples/compare-prompts.ts",
     "extract-travel": "tsx src/examples/extract-travel.ts",
+    "travel-workflow": "tsx src/examples/travel-workflow.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

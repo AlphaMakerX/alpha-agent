@@ -6,7 +6,7 @@ import { Agent, ChatGPTModel } from "../index.js";
 import {
   conciseTravelAssistantPrompt,
   detailedTravelAssistantPrompt,
-} from "../prompts/travel-assistant.js";
+} from "../travel/prompts/travel-assistant.js";
 
 const packageDirectory = dirname(fileURLToPath(import.meta.url));
 config({ path: resolve(packageDirectory, "../../../../.env") });

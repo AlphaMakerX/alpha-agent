@@ -13,5 +13,5 @@
 
 - Agent 核心位于 `packages/agent-core/src/agent.ts`
 - ChatGPT 模型适配器位于 `packages/agent-core/src/models/chatgpt-model.ts`
-- Day 2 系统指令位于 `packages/agent-core/src/prompts/travel-assistant.ts`
+- Day 2 系统指令位于 `packages/agent-core/src/travel/prompts/travel-assistant.ts`
 - Day 2 对比示例位于 `packages/agent-core/src/examples/compare-prompts.ts`
