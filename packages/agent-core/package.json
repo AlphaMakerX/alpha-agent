@@ -10,6 +10,7 @@
   },
   "scripts": {
     "cli": "tsx src/cli.ts",
+    "compare-prompts": "tsx src/examples/compare-prompts.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

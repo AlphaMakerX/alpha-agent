@@ -1,0 +1,17 @@
+# Agent Core V1 学习与实现计划
+
+## 目标
+
+用最小的 Agent Core 完成消息、系统指令和模型调用基础，为后续工具调用、记忆和多步执行打基础。
+
+## 进度
+
+- [x] Day 1 环境与第一次模型调用
+- [x] Day 2 消息与系统指令
+
+## 当前实现位置
+
+- Agent 核心位于 `packages/agent-core/src/agent.ts`
+- ChatGPT 模型适配器位于 `packages/agent-core/src/models/chatgpt-model.ts`
+- Day 2 系统指令位于 `packages/agent-core/src/prompts/travel-assistant.ts`
+- Day 2 对比示例位于 `packages/agent-core/src/examples/compare-prompts.ts`

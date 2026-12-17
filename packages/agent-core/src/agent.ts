@@ -1,5 +1,5 @@
 /** 消息发送者的角色。 */
-export type Role = "system" | "user" | "assistant";
+export type Role = "system" | "user" | "assistant" | "tool";
 
 /** Agent 与模型之间传递的一条对话消息。 */
 export interface Message {

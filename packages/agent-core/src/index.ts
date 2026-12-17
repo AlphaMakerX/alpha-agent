@@ -8,3 +8,7 @@ export {
   type Role,
 } from "./agent";
 export { ChatGPTModel, type ChatGPTModelOptions } from "./models/chatgpt-model";
+export {
+  conciseTravelAssistantPrompt,
+  detailedTravelAssistantPrompt,
+} from "./prompts/travel-assistant";

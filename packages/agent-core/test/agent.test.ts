@@ -34,3 +34,21 @@ test("does not add an incomplete turn when the model call fails", async () => {
   await assert.rejects(agent.run("你好"), /model unavailable/);
   assert.deepEqual(agent.history, []);
 });
+
+test("supports tool messages in an initial conversation", async () => {
+  const calls: Message[][] = [];
+  const agent = new Agent({
+    model: {
+      async complete(messages) {
+        calls.push([...messages]);
+        return "已完成";
+      },
+    },
+    initialMessages: [
+      { role: "tool", content: "天气工具返回晴天" },
+    ],
+  });
+
+  await agent.run("今天适合出门吗？");
+  assert.deepEqual(calls[0][0], { role: "tool", content: "天气工具返回晴天" });
+});
