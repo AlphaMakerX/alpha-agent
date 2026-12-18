@@ -14,6 +14,7 @@
 - [x] [Day 8 第一个工具](day8.md)
 - [x] [Day 9 多工具与工具执行细节](day9.md)
 - [x] [Day 10 Agent 循环](day10.md)
+- [x] [Day 11 ToolLoopAgent 与循环控制](day11.md)
 - [x] [Day 9 多工具与工具执行细节](day9.md)
 - [x] [Day 10 Agent 循环](day10.md)
 

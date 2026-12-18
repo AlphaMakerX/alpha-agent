@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./agent": "./src/agent.ts",
-    "./models/chatgpt-model": "./src/models/chatgpt-model.ts"
+    "./models/chatgpt-model": "./src/models/chatgpt-model.ts",
+    "./vercel-ai": "./src/vercel-ai/index.ts"
   },
   "scripts": {
     "cli": "tsx src/cli.ts",
@@ -16,11 +17,14 @@
     "attraction-tool": "tsx src/examples/attraction-tool.ts",
     "multiple-tools": "tsx src/examples/multiple-tools.ts",
     "agent-loop": "tsx src/examples/agent-loop.ts",
+    "vercel-agent-loop": "tsx src/examples/vercel-agent-loop.ts",
     "parallel-planning": "tsx src/examples/plan-itinerary.ts parallel",
     "optimize-itinerary": "tsx src/examples/plan-itinerary.ts optimize",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@ai-sdk/openai-compatible": "^3.0.107",
+    "ai": "^7.1.10",
     "dotenv": "^18.0.10",
     "zod": "^4.6.7"
   }
